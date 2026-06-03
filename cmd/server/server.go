@@ -4,6 +4,9 @@ import (
 	"GoNews/pkg/api"
 	"GoNews/pkg/storage"
 	"GoNews/pkg/storage/memdb"
+	"GoNews/pkg/storage/mongo"
+	"GoNews/pkg/storage/postgres"
+	"log"
 	"net/http"
 )
 
@@ -21,22 +24,21 @@ func main() {
 	//
 	// БД в памяти.
 	db := memdb.New()
-    /*
+
 	// Реляционная БД PostgreSQL.
-	db2, err := postgres.New("postgres://postgres:postgres@server.domain/posts")
+	db2, err := postgres.New("postgres://postgres:Qwerty123@localhost:5432/gonews")
 	if err != nil {
 		log.Fatal(err)
 	}
 	// Документная БД MongoDB.
-	db3, err := mongo.New("mongodb://server.domain:27017/")
+	db3, err := mongo.New("mongodb://localhost:27017", "gonews")
 	if err != nil {
 		log.Fatal(err)
 	}
-	_, _ = db2, db3
-	*/
+	_, _ = db, db2
 
 	// Инициализируем хранилище сервера конкретной БД.
-	srv.db = db
+	srv.db = db3
 
 	// Создаём объект API и регистрируем обработчики.
 	srv.api = api.New(srv.db)
@@ -45,5 +47,5 @@ func main() {
 	// Предаём серверу маршрутизатор запросов,
 	// поэтому сервер будет все запросы отправлять на маршрутизатор.
 	// Маршрутизатор будет выбирать нужный обработчик.
-	http.ListenAndServe(":8080", srv.api.Router())
+	http.ListenAndServe(":8085", srv.api.Router())
 }
