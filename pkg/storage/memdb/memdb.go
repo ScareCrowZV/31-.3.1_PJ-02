@@ -1,30 +1,44 @@
 package memdb
 
-import "GoNews/pkg/storage"
+import "GoNews/pkg/models"
 
-// Хранилище данных.
 type Store struct{}
 
-// Конструктор объекта хранилища.
 func New() *Store {
 	return new(Store)
 }
 
-func (s *Store) Posts() ([]storage.Post, error) {
+func (s *Store) Posts() ([]models.Post, error) {
 	return posts, nil
 }
 
-func (s *Store) AddPost(storage.Post) error {
-	return nil
-}
-func (s *Store) UpdatePost(storage.Post) error {
-	return nil
-}
-func (s *Store) DeletePost(storage.Post) error {
+func (s *Store) AddPost(post models.Post) error {
+	post.ID = len(posts) + 1
+	posts = append(posts, post)
 	return nil
 }
 
-var posts = []storage.Post{
+func (s *Store) UpdatePost(post models.Post) error {
+	for i, p := range posts {
+		if p.ID == post.ID {
+			posts[i] = post
+			return nil
+		}
+	}
+	return nil
+}
+
+func (s *Store) DeletePost(post models.Post) error {
+	for i, p := range posts {
+		if p.ID == post.ID {
+			posts = append(posts[:i], posts[i+1:]...)
+			return nil
+		}
+	}
+	return nil
+}
+
+var posts = []models.Post{
 	{
 		ID:      1,
 		Title:   "Effective Go",
